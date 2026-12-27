@@ -556,7 +556,7 @@ function showPressed(face, after){
     setTimeout(()=>{
       face.classList.remove('click-feedback')
       if(after && face.isConnected)after()
-    },30)
+    },50)
   })
 }
 main.addEventListener('click',e=>{
