@@ -55,7 +55,7 @@ Page({
       const saved = wx.getStorageSync(KEY)
       const s = saved || book.fresh()
       if (s.version !== 1 || !Array.isArray(s.history) || !Array.isArray(s.batches)) throw Error()
-      this.state = s
+      this.state = book.migrate(s)
       this.setData({ ...overview(s), failed: false })
     } catch(e) {
       this.setData({ failed:true })

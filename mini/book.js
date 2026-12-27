@@ -3,12 +3,24 @@ function fresh() {
   return {
     version: 1, stage: 'guess', nextId: 5, history: [], batches: [],
     questions: [
-      { id: 1, title: '这次能达成目标吗？', a: '能', b: '不能' },
-      { id: 2, title: '会在约定时间前完成吗？', a: '会', b: '不会' },
-      { id: 3, title: '结果是奇数还是偶数？', a: '奇数', b: '偶数' },
-      { id: 4, title: '结果会超过约定数值吗？', a: '会', b: '不会' }
+      { id: 1, title: '赢还是输？', a: '赢', b: '输' },
+      { id: 2, title: '有没有MVP？', a: '有', b: '没有' },
+      { id: 3, title: '评分小数点是奇数还是偶数？', a: '奇数', b: '偶数' },
+      { id: 4, title: 'KDA加起来是奇数还是偶数？', a: '奇数', b: '偶数' }
     ]
   }
+}
+
+const OLD_QUESTIONS = [
+  ['这次能达成目标吗？', '能', '不能'],
+  ['会在约定时间前完成吗？', '会', '不会'],
+  ['结果是奇数还是偶数？', '奇数', '偶数'],
+  ['结果会超过约定数值吗？', '会', '不会']
+]
+function migrate(s) {
+  const same = s.stage === 'guess' && s.questions.length === OLD_QUESTIONS.length &&
+    s.questions.every((q, i) => q.title === OLD_QUESTIONS[i][0] && q.a === OLD_QUESTIONS[i][1] && q.b === OLD_QUESTIONS[i][2])
+  return same ? { ...s, questions: fresh().questions } : s
 }
 
 function check(ok, message) {
@@ -80,4 +92,4 @@ function update(s, action, args = {}, now = Date.now()) {
   }
 }
 
-module.exports = { fresh, update, pending, score, label }
+module.exports = { fresh, migrate, update, pending, score, label }

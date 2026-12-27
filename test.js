@@ -1,6 +1,6 @@
 // 从项目根目录运行 node test.js，无需第三方依赖。
 const assert = require('node:assert/strict')
-const {fresh,update,pending,label}=require('./mini/book')
+const {fresh,migrate,update,pending,label}=require('./mini/book')
 let s=fresh()
 function act(action, args){ s=update(s,action,args) }
 function all(key,values){s.questions.forEach((q,i)=>act(key,{id:q.id,value:values[i]}))}
@@ -57,5 +57,17 @@ assert.equal(s.history[0].number,1)
 assert.equal(pending(s).net,2)
 act('settle',pending(s))
 assert.equal(s.batches.length,1)
+const old=fresh()
+old.questions=[
+  {id:1,title:'这次能达成目标吗？',a:'能',b:'不能'},
+  {id:2,title:'会在约定时间前完成吗？',a:'会',b:'不会'},
+  {id:3,title:'结果是奇数还是偶数？',a:'奇数',b:'偶数'},
+  {id:4,title:'结果会超过约定数值吗？',a:'会',b:'不会'}
+]
+assert.equal(migrate(old).questions[0].title,'赢还是输？')
+assert.equal(migrate(old).questions[3].title,'KDA加起来是奇数还是偶数？')
+const custom={...old,questions:old.questions.map((q,i)=>i?q:{...q,title:'改过的题'})}
+assert.equal(migrate(custom).questions[0].title,'改过的题')
+assert.equal(migrate({...old,stage:'actual'}).questions[0].title,'这次能达成目标吗？')
 console.log('All 16 score combinations, edits, locks, settlement isolation and ties passed')
 
