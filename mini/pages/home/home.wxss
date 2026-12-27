@@ -59,7 +59,7 @@ MIT License, Copyright (c) pharmacist-sabot (Suradet P150)
   top:50%;
   width:10px;
   height:5px;
-  color:#9d3564;
+  color:#f5a8c8;
   border-left:2px solid;
   border-bottom:2px solid;
   transform:translateY(-65%) rotate(-45deg);
@@ -118,8 +118,6 @@ MIT License, Copyright (c) pharmacist-sabot (Suradet P150)
 .uiverse-button.chosen { border-color:#f5a8c8; }
 .uiverse-button[disabled] { opacity:.46; cursor:default; }
 .uiverse-button.button-hover { background:#252525; color:#fafafa; }
-.question .uiverse-button.option { background:#d8d8de; color:#25252c; }
-.question .uiverse-button.option.chosen { border-color:#b84b7a; }
 .editrow.button-hover, .recordbtn.button-hover { background:#fff; color:inherit; }
 .uiverse-button:not([disabled]).button-hover,
 .editrow.button-hover .editword,

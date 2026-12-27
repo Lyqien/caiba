@@ -59,7 +59,7 @@ MIT License, Copyright (c) pharmacist-sabot (Suradet P150)
   top:50%;
   width:10px;
   height:5px;
-  color:#9d3564;
+  color:#f5a8c8;
   border-left:2px solid;
   border-bottom:2px solid;
   transform:translateY(-65%) rotate(-45deg);
@@ -118,8 +118,6 @@ MIT License, Copyright (c) pharmacist-sabot (Suradet P150)
 .uiverse-button.chosen { border-color:#f5a8c8; }
 .uiverse-button[disabled] { opacity:.46; cursor:default; }
 .uiverse-button.button-hover { background:#252525; color:#fafafa; }
-.question .uiverse-button.option { background:#d8d8de; color:#25252c; }
-.question .uiverse-button.option.chosen { border-color:#b84b7a; }
 .editrow.button-hover, .recordbtn.button-hover { background:#fff; color:inherit; }
 .uiverse-button:not([disabled]).button-hover,
 .editrow.button-hover .editword,
@@ -174,11 +172,19 @@ button:focus-visible,input:focus-visible { outline:2px solid #943456; outline-of
 @media(min-width:520px){.navbar { height:72px!important; }}
 .sheet { top:var(--visible-center,50%); max-height:var(--available,88dvh); }
 .dialog.still { animation:none; }
-@keyframes buttonClick {
-  45% { transform:translate(3px,3px); box-shadow:0 0 0 1px #252525; }
+@media (hover:hover) and (pointer:fine){
+  .uiverse-button:not([disabled]):active,
+  .editrow:active .editword,
+  .recordbtn:active .uiverse-button {
+    transform:translate(3px,3px);
+    box-shadow:0 0 0 1px #252525;
+  }
+}
+@keyframes buttonDepress {
+  from, to { transform:translate(3px,3px); box-shadow:0 0 0 1px #252525; }
 }
 @media (prefers-reduced-motion:no-preference){
-  .click-feedback { animation:buttonClick 110ms ease-in-out; }
+  .click-feedback { animation:buttonDepress 110ms steps(1,end); }
 }
 
 </style><body><main></main><div role="status" id="toast"></div><script>(function(){
@@ -548,6 +554,12 @@ main.addEventListener('click',e=>{
     toast.textContent=''
     vm[el.dataset.tap]({currentTarget:el})
   }
+  const desktopPointer=e.pointerType==='mouse' ||
+    (!e.pointerType && e.detail>0 && window.matchMedia('(hover:hover) and (pointer:fine)').matches)
+  if(desktopPointer || window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    activate()
+    return
+  }
   if(el.dataset.tap==='choose'){
     const {id,value}=el.dataset
     activate()
@@ -556,7 +568,7 @@ main.addEventListener('click',e=>{
     return
   }
   const face=el.matches('.uiverse-button')?el:el.querySelector('.uiverse-button')
-  if(!face || window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+  if(!face){
     activate()
     return
   }
