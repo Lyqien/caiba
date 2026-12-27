@@ -9,6 +9,14 @@
       <button class="uiverse-button link" wx:if="{{screen === 'history'}}" bindtap="askClearHistory" disabled="{{!bill.end}}">清空</button>
       <button wx:if="{{screen === 'manage'}}" class="uiverse-button link" bindtap="edit" data-id="0"><view class="plus"></view>添加</button>
     </view>
+    <block wx:if="{{!failed}}">
+      <view class="line headline" wx:if="{{screen === 'main'}}">
+        <view class="title">{{stage === 'guess' ? '猜吧' : stage === 'actual' ? '判吧' : '本轮得分'}}</view>
+        <view class="round">第 {{number}} 轮</view>
+      </view>
+      <view class="headline title" wx:if="{{screen === 'manage'}}">修改选项</view>
+      <view class="headline title" wx:if="{{screen === 'history'}}">历史记录</view>
+    </block>
   </view>
   <view class="empty" wx:if="{{failed}}">
     <view>无法读取本机记录，请重试</view>
@@ -16,10 +24,6 @@
   </view>
   <block wx:if="{{!failed}}">
     <block wx:if="{{screen === 'main'}}">
-      <view class="line headline">
-        <view class="title">{{stage === 'guess' ? '猜吧' : stage === 'actual' ? '判吧' : '本轮得分'}}</view>
-        <view class="round">第 {{number}} 轮</view>
-      </view>
       <block wx:if="{{stage !== 'result'}}">
         <view class="empty" wx:if="{{!total}}">添加一个问题和两个选项，开始预测</view>
         <view class="questions" wx:if="{{total}}">
@@ -54,7 +58,6 @@
       </view>
     </block>
     <block wx:if="{{screen === 'manage'}}">
-      <view class="headline title">修改选项</view>
       <view class="empty" wx:if="{{!total}}">还没有项目</view>
       <view class="questions" wx:if="{{total}}">
         <button class="question editrow" wx:for="{{questions}}" wx:key="id" data-id="{{item.id}}" bindtap="edit">
@@ -71,7 +74,6 @@
       <view class="dock"><view class="dockinner"><button class="uiverse-button primary" bindtap="back">完成</button></view></view>
     </block>
     <block wx:if="{{screen === 'history'}}">
-      <view class="headline title">历史记录</view>
       <view class="summary">
         <view class="sub">待总结算 · {{bill.count}} 轮</view>
         <view class="total">{{payment}}</view>

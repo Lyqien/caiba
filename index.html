@@ -9,7 +9,7 @@ button::after { border:0; }
 .line { display:flex; align-items:center; justify-content:space-between; }
 .flex { flex:1; min-width:0; }
 .page { max-width:540px; margin:0 auto; padding:0 18px 118px; padding-bottom:calc(118px + env(safe-area-inset-bottom)); }
-.nav { position:sticky; top:0; z-index:3; margin:0 -18px; background:rgba(255,255,255,.9); -webkit-backdrop-filter:blur(22px); backdrop-filter:blur(22px); }
+.nav { position:sticky; top:0; z-index:3; margin:0 -18px; background:#fff; }
 .navbar { padding-left:18px; }
 .link, .editword, .expand { display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; border-radius:100px; white-space:nowrap; box-sizing:border-box; font-size:15px; font-weight:500; }
 .link { padding:0 15px; min-height:37px; }
@@ -21,7 +21,7 @@ button::after { border:0; }
 .clock::after { width:4px; height:1.5px; top:45%; left:49%; transform:rotate(30deg); transform-origin:0 50%; }
 .plus::before { width:14px; height:2px; left:1px; top:7px; }
 .plus::after { width:2px; height:14px; top:1px; left:7px; }
-.headline { margin:16px 3px 20px; line-height:1.22; }
+.headline { margin:0; padding:16px 21px 20px; line-height:1.22; }
 .title { font-size:33px; font-weight:700; letter-spacing:-1.1px; }
 .round { color:#65656e; font-weight:500; font-size:16px; padding-top:8px; font-variant-numeric:tabular-nums; }
 .sub, .pred { color:#65656e; font-size:14px; font-weight:400; }
@@ -48,7 +48,7 @@ MIT License, Copyright (c) pharmacist-sabot (Suradet P150)
 .question .option + .option { margin-left:12px; }
 .option, .primary { display:flex; justify-content:center; align-items:center; font-weight:500; word-break:break-all; }
 .option { flex:1; min-width:0; min-height:44px; padding:7px 10px; font-size:16px; }
-.question .option { padding-left:22px; padding-right:22px; }
+.question .option { min-height:39px; padding:5px 22px; font-size:15px; }
 .choice-label { display:inline-block; position:relative; min-width:0; max-width:100%; }
 .chosen .choice-label::before {
   content:"";
@@ -66,9 +66,9 @@ MIT License, Copyright (c) pharmacist-sabot (Suradet P150)
 .empty { padding:60px 15px; text-align:center; color:#65656e; font-size:15px; }
 .empty .link { margin:16px auto 0; }
 .primary { min-height:54px; font-size:17px; font-weight:600; padding:12px 16px; }
-.dock { position:fixed; z-index:4; bottom:0; left:0; right:0; background:linear-gradient(to bottom,rgba(255,255,255,0),#fff 34%); padding-bottom:env(safe-area-inset-bottom); }
-.dockinner { max-width:540px; margin:0 auto; padding:23px 18px 17px; }
-.dockinner .primary { width:100%; }
+.dock { position:fixed; z-index:4; bottom:0; left:0; right:0; pointer-events:none; background:linear-gradient(to bottom,rgba(255,255,255,0),rgba(255,255,255,.86) 24px,#fff 44px); padding-bottom:env(safe-area-inset-bottom); }
+.dockinner { max-width:540px; margin:0 auto; padding:44px 18px 17px; }
+.dockinner .primary { width:100%; pointer-events:auto; }
 .editrow, .recordbtn { width:100%; text-align:left; }
 .editrow .option { box-sizing:border-box; text-align:center; }
 .recordbtn { padding:16px 0; }
@@ -132,17 +132,18 @@ MIT License, Copyright (c) pharmacist-sabot (Suradet P150)
   .sheet, .alert { animation:alertIn .16s ease-out; }
 }
 @media (max-height:760px) {
-  .headline { margin-top:10px; margin-bottom:15px; }
+  .headline { padding-top:10px; padding-bottom:15px; }
   .title { font-size:30px; }
   .question { padding:13px 15px; }
   .question + .question { margin-top:10px; }
   .questionline { margin-bottom:9px; }
-  .dockinner { padding-top:18px; padding-bottom:12px; }
+  .dockinner { padding-bottom:12px; }
   .primary { min-height:49px; }
 }
 @media (max-width:355px) {
   .page { padding-left:13px; padding-right:13px; }
   .nav { margin:0 -13px; }
+  .headline { padding-left:16px; padding-right:16px; }
   .navbar { padding-left:13px; }
   .link { font-size:14px; padding:0 11px; }
   .list { padding:0 14px; }
@@ -170,6 +171,12 @@ button:focus-visible,input:focus-visible { outline:2px solid #943456; outline-of
 @media(min-width:520px){.navbar { height:72px!important; }}
 .sheet { top:var(--visible-center,50%); max-height:var(--available,88dvh); }
 .dialog.still { animation:none; }
+@keyframes choiceRelease {
+  from { transform:translate(3px,3px); box-shadow:0 0 0 1px #252525; }
+}
+@media (prefers-reduced-motion:no-preference){
+  .choice-released { animation:choiceRelease 110ms ease-out; }
+}
 
 </style><body><main></main><div role="status" id="toast"></div><script>(function(){
 const model={exports:{}}
@@ -259,6 +266,31 @@ module.exports = { fresh, update, pending, score, label }
  })(model)
 const main=document.querySelector('main'),toast=document.querySelector('#toast')
 let vm,timer
+let touchPress, pressTimer
+function clearTouchPress(){
+  clearTimeout(pressTimer)
+  if(touchPress)touchPress.el.classList.remove('button-hover')
+  touchPress=null
+}
+main.addEventListener('touchstart',e=>{
+  clearTouchPress()
+  const el=e.target.closest('button[data-tap]')
+  if(!el || el.disabled || e.touches.length!==1)return
+  const {clientX,clientY}=e.touches[0]
+  touchPress={el,clientX,clientY}
+  el.classList.add('button-hover')
+},{passive:true})
+main.addEventListener('touchmove',e=>{
+  if(!touchPress)return
+  const touch=e.touches[0]
+  if(!touch || Math.hypot(touch.clientX-touchPress.clientX,touch.clientY-touchPress.clientY)>10){
+    clearTouchPress()
+  }
+},{passive:true})
+main.addEventListener('touchcancel',clearTouchPress,{passive:true})
+main.addEventListener('touchend',()=>{
+  if(touchPress)pressTimer=setTimeout(clearTouchPress,180)
+},{passive:true})
 function esc(value) {
   return String(value==null?'':value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
 }
@@ -273,12 +305,14 @@ if(screen !== 'main'){out+='<button';out+=" class=\""+esc("uiverse-button link")
 out+=esc("返回");out+='</button>';}
 if(screen === 'history'){out+='<button';out+=" class=\""+esc("uiverse-button link")+'"';out+=" data-tap=\""+esc("askClearHistory")+'"';out+=(!bill.end)?' disabled':'';out+='>';out+=esc("清空");out+='</button>';}
 if(screen === 'manage'){out+='<button';out+=" class=\""+esc("uiverse-button link")+'"';out+=" data-tap=\""+esc("edit")+'"';out+=" data-id=\""+esc("0")+'"';out+='>';out+='<div';out+=" class=\""+esc("plus")+'"';out+='>';out+='</div>';
-out+=esc("添加");out+='</button>';}out+='</div>';out+='</div>';
+out+=esc("添加");out+='</button>';}out+='</div>';
+if(!failed){if(screen === 'main'){out+='<div';out+=" class=\""+esc("line headline")+'"';out+='>';out+='<div';out+=" class=\""+esc("title")+'"';out+='>';out+=esc((stage === 'guess' ? '猜吧' : stage === 'actual' ? '判吧' : '本轮得分'));out+='</div>';
+out+='<div';out+=" class=\""+esc("round")+'"';out+='>';out+=esc("第 "+(number)+" 轮");out+='</div>';out+='</div>';}
+if(screen === 'manage'){out+='<div';out+=" class=\""+esc("headline title")+'"';out+='>';out+=esc("修改选项");out+='</div>';}
+if(screen === 'history'){out+='<div';out+=" class=\""+esc("headline title")+'"';out+='>';out+=esc("历史记录");out+='</div>';}}out+='</div>';
 if(failed){out+='<div';out+=" class=\""+esc("empty")+'"';out+='>';out+='<div';out+='>';out+=esc("无法读取本机记录，请重试");out+='</div>';
 out+='<button';out+=" class=\""+esc("uiverse-button link")+'"';out+=" data-tap=\""+esc("restore")+'"';out+='>';out+=esc("重新读取");out+='</button>';out+='</div>';}
-if(!failed){if(screen === 'main'){out+='<div';out+=" class=\""+esc("line headline")+'"';out+='>';out+='<div';out+=" class=\""+esc("title")+'"';out+='>';out+=esc((stage === 'guess' ? '猜吧' : stage === 'actual' ? '判吧' : '本轮得分'));out+='</div>';
-out+='<div';out+=" class=\""+esc("round")+'"';out+='>';out+=esc("第 "+(number)+" 轮");out+='</div>';out+='</div>';
-if(stage !== 'result'){if(!total){out+='<div';out+=" class=\""+esc("empty")+'"';out+='>';out+=esc("添加一个问题和两个选项，开始预测");out+='</div>';}
+if(!failed){if(screen === 'main'){if(stage !== 'result'){if(!total){out+='<div';out+=" class=\""+esc("empty")+'"';out+='>';out+=esc("添加一个问题和两个选项，开始预测");out+='</div>';}
 if(total){out+='<div';out+=" class=\""+esc("questions")+'"';out+='>';(questions).forEach((item,index)=>{out+='<div';out+=" class=\""+esc("question")+'"';out+=" id=\""+esc("q"+(item.id))+'"';out+='>';out+='<div';out+=" class=\""+esc("line questionline")+'"';out+='>';out+='<span';out+=" class=\""+esc("prompt")+'"';out+='>';out+=esc((item.title));out+='</span>';
 if(stage === 'actual'){out+='<span';out+=" class=\""+esc("pred")+'"';out+='>';out+=esc("预测 "+(item.predicted));out+='</span>';}out+='</div>';
 out+='<div';out+=" class=\""+esc("options")+'"';out+='>';out+='<button';out+=" class=\""+esc("uiverse-button option "+((stage === 'guess' ? item.pick : item.actual) === 'a' ? 'chosen' : ''))+'"';out+=" aria-pressed=\""+esc(((stage === 'guess' ? item.pick : item.actual) === 'a'))+'"';out+=" data-tap=\""+esc("choose")+'"';out+=" data-id=\""+esc((item.id))+'"';out+=" data-mode=\""+esc((stage === 'guess' ? 'pick' : 'actual'))+'"';out+=" data-value=\""+esc("a")+'"';out+='>';out+='<span';out+=" class=\""+esc("choice-label")+'"';out+='>';out+=esc((item.a));out+='</span>';out+='</button>';
@@ -289,15 +323,13 @@ out+='<div';out+=" class=\""+esc("list")+'"';out+='>';(questions).forEach((item,
 out+='<span';out+=" class=\""+esc("points")+'"';out+='>';out+=esc((item.hit ? '+1' : '-1'));out+='</span>';out+='</div>';
 out+='<div';out+=" class=\""+esc("sub answers")+'"';out+='>';out+=esc("预测 "+(item.predicted)+"　实际 "+(item.outcome));out+='</div>';out+='</div>';});out+='</div>';}
 out+='<div';out+=" class=\""+esc("dock")+'"';out+='>';out+='<div';out+=" class=\""+esc("dockinner")+'"';out+='>';out+='<button';out+=" class=\""+esc("uiverse-button primary")+'"';out+=" data-tap=\""+esc("advance")+'"';out+='>';out+=esc((!total ? '添加' : stage === 'guess' ? '确认猜测' : stage === 'actual' ? '确认结算' : '结束本轮，开始下一轮'));out+='</button>';out+='</div>';out+='</div>';}
-if(screen === 'manage'){out+='<div';out+=" class=\""+esc("headline title")+'"';out+='>';out+=esc("修改选项");out+='</div>';
-if(!total){out+='<div';out+=" class=\""+esc("empty")+'"';out+='>';out+=esc("还没有项目");out+='</div>';}
+if(screen === 'manage'){if(!total){out+='<div';out+=" class=\""+esc("empty")+'"';out+='>';out+=esc("还没有项目");out+='</div>';}
 if(total){out+='<div';out+=" class=\""+esc("questions")+'"';out+='>';(questions).forEach((item,index)=>{out+='<button';out+=" class=\""+esc("question editrow")+'"';out+=" data-id=\""+esc((item.id))+'"';out+=" data-tap=\""+esc("edit")+'"';out+='>';out+='<div';out+=" class=\""+esc("line questionline")+'"';out+='>';out+='<span';out+=" class=\""+esc("prompt")+'"';out+='>';out+=esc((item.title));out+='</span>';
 out+='<span';out+=" class=\""+esc("editword uiverse-button")+'"';out+='>';out+=esc("编辑");out+='</span>';out+='</div>';
 out+='<div';out+=" class=\""+esc("options")+'"';out+='>';out+='<span';out+=" class=\""+esc("uiverse-button option")+'"';out+='>';out+=esc((item.a));out+='</span>';
 out+='<span';out+=" class=\""+esc("uiverse-button option")+'"';out+='>';out+=esc((item.b));out+='</span>';out+='</div>';out+='</button>';});out+='</div>';}
 out+='<div';out+=" class=\""+esc("dock")+'"';out+='>';out+='<div';out+=" class=\""+esc("dockinner")+'"';out+='>';out+='<button';out+=" class=\""+esc("uiverse-button primary")+'"';out+=" data-tap=\""+esc("back")+'"';out+='>';out+=esc("完成");out+='</button>';out+='</div>';out+='</div>';}
-if(screen === 'history'){out+='<div';out+=" class=\""+esc("headline title")+'"';out+='>';out+=esc("历史记录");out+='</div>';
-out+='<div';out+=" class=\""+esc("summary")+'"';out+='>';out+='<div';out+=" class=\""+esc("sub")+'"';out+='>';out+=esc("待总结算 · "+(bill.count)+" 轮");out+='</div>';
+if(screen === 'history'){out+='<div';out+=" class=\""+esc("summary")+'"';out+='>';out+='<div';out+=" class=\""+esc("sub")+'"';out+='>';out+=esc("待总结算 · "+(bill.count)+" 轮");out+='</div>';
 out+='<div';out+=" class=\""+esc("total")+'"';out+='>';out+=esc((payment));out+='</div>';out+='</div>';
 if(!groups[0].count && groups.length === 1){out+='<div';out+=" class=\""+esc("empty")+'"';out+='>';out+=esc("结束本轮后，记录会保存在这里。");out+='</div>';}
 (groups).forEach((group,index)=>{if(group.count){out+='<div';out+=" class=\""+esc("group")+'"';out+='>';if(group.closed){out+='<div';out+=" class=\""+esc("closed")+'"';out+='>';out+='<div';out+=" class=\""+esc("line")+'"';out+='>';out+='<span';out+=" class=\""+esc("strong")+'"';out+='>';out+=esc("已结清 · "+(group.count)+" 轮");out+='</span>';
@@ -535,8 +567,14 @@ Page({
 main.addEventListener('click',e=>{
   const el=e.target.closest('[data-tap]')
   if(!el || el.disabled || (vm.data.modal && !el.closest('.dialog,.mask'))) return
+  const releasedChoice=touchPress?.el===el && el.dataset.tap==='choose'
+  clearTouchPress()
   toast.textContent=''
   vm[el.dataset.tap]({currentTarget:el})
+  if(releasedChoice){
+    const newChoice=main.querySelector('.question button[data-id="'+Number(el.dataset.id)+'"][data-value="'+el.dataset.value+'"]')
+    if(newChoice)newChoice.classList.add('choice-released')
+  }
 })
 main.addEventListener('input',e=>{
   if(e.target.dataset.input)vm.input({currentTarget:e.target,detail:{value:e.target.value}})
