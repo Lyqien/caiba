@@ -22,7 +22,7 @@ button::after { border:0; }
 .clock::after { width:4px; height:1.5px; top:45%; left:49%; transform:rotate(30deg); transform-origin:0 50%; }
 .plus::before { width:14px; height:2px; left:1px; top:7px; }
 .plus::after { width:2px; height:14px; top:1px; left:7px; }
-.headline { margin:0; padding:24px 21px 20px; line-height:1.22; }
+.headline { margin:0; padding:32px 21px 12px; line-height:1.22; }
 .title { font-size:33px; font-weight:700; letter-spacing:-1.1px; }
 .round { color:#65656e; font-weight:500; font-size:16px; padding-top:8px; font-variant-numeric:tabular-nums; }
 .sub, .pred { color:#65656e; font-size:14px; font-weight:400; }
@@ -133,7 +133,7 @@ MIT License, Copyright (c) pharmacist-sabot (Suradet P150)
   .sheet, .alert { animation:alertIn .16s ease-out; }
 }
 @media (max-height:760px) {
-  .headline { padding-top:19px; padding-bottom:19px; }
+  .headline { padding-top:29px; padding-bottom:9px; }
   .title { font-size:30px; }
   .question { padding:13px 15px; }
   .question + .question { margin-top:10px; }
@@ -169,7 +169,10 @@ button:focus-visible,input:focus-visible { outline:2px solid #943456; outline-of
 #toast:not(:empty) { position:fixed; z-index:20; bottom:18%; left:50%; transform:translateX(-50%); border-radius:9px; padding:12px 17px; color:#71334f; background:#fff6fa; box-shadow:0 0 0 1px #eed1df; width:max-content; max-width:75vw; pointer-events:none; font-size:14px; }
 .modal-open { overflow:hidden; }
 @media(max-width:355px){.navbar {padding-right:13px!important;}}
-@media(min-width:520px){.navbar { height:72px!important; }}
+@media(min-width:520px){
+  .navbar { height:72px!important; }
+  .headline { padding-top:26px; padding-bottom:18px; }
+}
 .sheet { top:var(--visible-center,50%); max-height:var(--available,88dvh); }
 .dialog.still { animation:none; }
 @media (hover:hover) and (pointer:fine){
@@ -180,9 +183,7 @@ button:focus-visible,input:focus-visible { outline:2px solid #943456; outline-of
     box-shadow:0 0 0 1px #252525;
   }
 }
-@media (prefers-reduced-motion:no-preference){
-  .click-feedback { transform:translate(3px,3px); box-shadow:0 0 0 1px #252525; }
-}
+.click-feedback { transform:translate(3px,3px); box-shadow:0 0 0 1px #252525; }
 
 </style><body><main></main><div role="status" id="toast"></div><script>(function(){
 const model={exports:{}}
@@ -272,6 +273,10 @@ module.exports = { fresh, update, pending, score, label }
  })(model)
 const main=document.querySelector('main'),toast=document.querySelector('#toast')
 let vm,timer
+let recentTouchAt=-Infinity
+main.addEventListener('touchend',()=>{
+  recentTouchAt=performance.now()
+},{passive:true})
 function esc(value) {
   return String(value==null?'':value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
 }
@@ -547,10 +552,12 @@ Page({
 function showPressed(face, after){
   if(face.classList.contains('click-feedback'))return
   face.classList.add('click-feedback')
-  setTimeout(()=>{
-    face.classList.remove('click-feedback')
-    if(after && face.isConnected)after()
-  },160)
+  requestAnimationFrame(()=>{
+    setTimeout(()=>{
+      face.classList.remove('click-feedback')
+      if(after && face.isConnected)after()
+    },180)
+  })
 }
 main.addEventListener('click',e=>{
   const el=e.target.closest('[data-tap]')
@@ -559,9 +566,11 @@ main.addEventListener('click',e=>{
     toast.textContent=''
     vm[el.dataset.tap]({currentTarget:el})
   }
+  const touchClick=performance.now()-recentTouchAt<800 || e.pointerType==='touch' ||
+    e.sourceCapabilities?.firesTouchEvents
   const desktopPointer=window.matchMedia('(hover:hover) and (pointer:fine)').matches &&
-    e.detail>0 && e.pointerType!=='touch' && !e.sourceCapabilities?.firesTouchEvents
-  if(desktopPointer || window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    e.detail>0 && !touchClick
+  if(desktopPointer){
     activate()
     return
   }
