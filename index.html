@@ -9,7 +9,8 @@ button::after { border:0; }
 .line { display:flex; align-items:center; justify-content:space-between; }
 .flex { flex:1; min-width:0; }
 .page { max-width:540px; margin:0 auto; padding:0 18px 118px; padding-bottom:calc(118px + env(safe-area-inset-bottom)); }
-.nav { position:sticky; top:0; z-index:3; margin:0 -18px; background:#fff; }
+.nav { position:sticky; top:0; z-index:3; margin:0 -18px; background:rgba(255,255,255,.94); }
+.nav::after { content:""; position:absolute; top:100%; left:0; right:0; height:22px; background:linear-gradient(to bottom,rgba(255,255,255,.94),rgba(255,255,255,0)); pointer-events:none; }
 .navbar { padding-left:18px; }
 .link, .editword, .expand { display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; border-radius:100px; white-space:nowrap; box-sizing:border-box; font-size:15px; font-weight:500; }
 .link { padding:0 15px; min-height:37px; }
@@ -118,9 +119,9 @@ MIT License, Copyright (c) pharmacist-sabot (Suradet P150)
 .uiverse-button[disabled] { opacity:.46; cursor:default; }
 .uiverse-button.button-hover { background:#252525; color:#fafafa; }
 .editrow.button-hover, .recordbtn.button-hover { background:#fff; color:inherit; }
-.uiverse-button:not([disabled]):active, .uiverse-button:not([disabled]).button-hover,
-.editrow:active .editword, .editrow.button-hover .editword,
-.recordbtn:active .uiverse-button, .recordbtn.button-hover .uiverse-button {
+.uiverse-button:not([disabled]).button-hover,
+.editrow.button-hover .editword,
+.recordbtn.button-hover .uiverse-button {
   box-shadow:0 0 0 1px #252525;
   transform:translate(3px,3px);
 }
@@ -171,11 +172,11 @@ button:focus-visible,input:focus-visible { outline:2px solid #943456; outline-of
 @media(min-width:520px){.navbar { height:72px!important; }}
 .sheet { top:var(--visible-center,50%); max-height:var(--available,88dvh); }
 .dialog.still { animation:none; }
-@keyframes choiceRelease {
-  from { transform:translate(3px,3px); box-shadow:0 0 0 1px #252525; }
+@keyframes buttonClick {
+  45% { transform:translate(3px,3px); box-shadow:0 0 0 1px #252525; }
 }
 @media (prefers-reduced-motion:no-preference){
-  .choice-released { animation:choiceRelease 110ms ease-out; }
+  .click-feedback { animation:buttonClick 110ms ease-in-out; }
 }
 
 </style><body><main></main><div role="status" id="toast"></div><script>(function(){
@@ -266,31 +267,6 @@ module.exports = { fresh, update, pending, score, label }
  })(model)
 const main=document.querySelector('main'),toast=document.querySelector('#toast')
 let vm,timer
-let touchPress, pressTimer
-function clearTouchPress(){
-  clearTimeout(pressTimer)
-  if(touchPress)touchPress.el.classList.remove('button-hover')
-  touchPress=null
-}
-main.addEventListener('touchstart',e=>{
-  clearTouchPress()
-  const el=e.target.closest('button[data-tap]')
-  if(!el || el.disabled || e.touches.length!==1)return
-  const {clientX,clientY}=e.touches[0]
-  touchPress={el,clientX,clientY}
-  el.classList.add('button-hover')
-},{passive:true})
-main.addEventListener('touchmove',e=>{
-  if(!touchPress)return
-  const touch=e.touches[0]
-  if(!touch || Math.hypot(touch.clientX-touchPress.clientX,touch.clientY-touchPress.clientY)>10){
-    clearTouchPress()
-  }
-},{passive:true})
-main.addEventListener('touchcancel',clearTouchPress,{passive:true})
-main.addEventListener('touchend',()=>{
-  if(touchPress)pressTimer=setTimeout(clearTouchPress,180)
-},{passive:true})
 function esc(value) {
   return String(value==null?'':value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
 }
@@ -327,8 +303,7 @@ if(screen === 'manage'){if(!total){out+='<div';out+=" class=\""+esc("empty")+'"'
 if(total){out+='<div';out+=" class=\""+esc("questions")+'"';out+='>';(questions).forEach((item,index)=>{out+='<button';out+=" class=\""+esc("question editrow")+'"';out+=" data-id=\""+esc((item.id))+'"';out+=" data-tap=\""+esc("edit")+'"';out+='>';out+='<div';out+=" class=\""+esc("line questionline")+'"';out+='>';out+='<span';out+=" class=\""+esc("prompt")+'"';out+='>';out+=esc((item.title));out+='</span>';
 out+='<span';out+=" class=\""+esc("editword uiverse-button")+'"';out+='>';out+=esc("编辑");out+='</span>';out+='</div>';
 out+='<div';out+=" class=\""+esc("options")+'"';out+='>';out+='<span';out+=" class=\""+esc("uiverse-button option")+'"';out+='>';out+=esc((item.a));out+='</span>';
-out+='<span';out+=" class=\""+esc("uiverse-button option")+'"';out+='>';out+=esc((item.b));out+='</span>';out+='</div>';out+='</button>';});out+='</div>';}
-out+='<div';out+=" class=\""+esc("dock")+'"';out+='>';out+='<div';out+=" class=\""+esc("dockinner")+'"';out+='>';out+='<button';out+=" class=\""+esc("uiverse-button primary")+'"';out+=" data-tap=\""+esc("back")+'"';out+='>';out+=esc("完成");out+='</button>';out+='</div>';out+='</div>';}
+out+='<span';out+=" class=\""+esc("uiverse-button option")+'"';out+='>';out+=esc((item.b));out+='</span>';out+='</div>';out+='</button>';});out+='</div>';}}
 if(screen === 'history'){out+='<div';out+=" class=\""+esc("summary")+'"';out+='>';out+='<div';out+=" class=\""+esc("sub")+'"';out+='>';out+=esc("待总结算 · "+(bill.count)+" 轮");out+='</div>';
 out+='<div';out+=" class=\""+esc("total")+'"';out+='>';out+=esc((payment));out+='</div>';out+='</div>';
 if(!groups[0].count && groups.length === 1){out+='<div';out+=" class=\""+esc("empty")+'"';out+='>';out+=esc("结束本轮后，记录会保存在这里。");out+='</div>';}
@@ -567,14 +542,28 @@ Page({
 main.addEventListener('click',e=>{
   const el=e.target.closest('[data-tap]')
   if(!el || el.disabled || (vm.data.modal && !el.closest('.dialog,.mask'))) return
-  const releasedChoice=touchPress?.el===el && el.dataset.tap==='choose'
-  clearTouchPress()
-  toast.textContent=''
-  vm[el.dataset.tap]({currentTarget:el})
-  if(releasedChoice){
-    const newChoice=main.querySelector('.question button[data-id="'+Number(el.dataset.id)+'"][data-value="'+el.dataset.value+'"]')
-    if(newChoice)newChoice.classList.add('choice-released')
+  const activate=()=>{
+    toast.textContent=''
+    vm[el.dataset.tap]({currentTarget:el})
   }
+  if(el.dataset.tap==='choose'){
+    const {id,value}=el.dataset
+    activate()
+    const choice=main.querySelector('.question button[data-id="'+Number(id)+'"][data-value="'+value+'"]')
+    if(choice)choice.classList.add('click-feedback')
+    return
+  }
+  const face=el.matches('.uiverse-button')?el:el.querySelector('.uiverse-button')
+  if(!face || window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    activate()
+    return
+  }
+  if(face.classList.contains('click-feedback'))return
+  face.classList.add('click-feedback')
+  setTimeout(()=>{
+    face.classList.remove('click-feedback')
+    if(el.isConnected)activate()
+  },110)
 })
 main.addEventListener('input',e=>{
   if(e.target.dataset.input)vm.input({currentTarget:e.target,detail:{value:e.target.value}})

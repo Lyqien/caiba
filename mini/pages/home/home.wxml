@@ -71,7 +71,6 @@
           </view>
         </button>
       </view>
-      <view class="dock"><view class="dockinner"><button class="uiverse-button primary" bindtap="back">完成</button></view></view>
     </block>
     <block wx:if="{{screen === 'history'}}">
       <view class="summary">
