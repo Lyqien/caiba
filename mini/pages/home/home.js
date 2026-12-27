@@ -1,5 +1,5 @@
 const book = require('../../book')
-const KEY = 'xiagu.book.v1'
+const KEY = 'xiagu.book.v2'
 const pad = v => (v < 10 ? '0' : '') + v
 function date(t) {
   const d = new Date(t)
@@ -55,7 +55,7 @@ Page({
       const saved = wx.getStorageSync(KEY)
       const s = saved || book.fresh()
       if (s.version !== 1 || !Array.isArray(s.history) || !Array.isArray(s.batches)) throw Error()
-      this.state = book.migrate(s)
+      this.state = s
       this.setData({ ...overview(s), failed: false })
     } catch(e) {
       this.setData({ failed:true })

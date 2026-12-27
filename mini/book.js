@@ -11,18 +11,6 @@ function fresh() {
   }
 }
 
-const OLD_QUESTIONS = [
-  ['这次能达成目标吗？', '能', '不能'],
-  ['会在约定时间前完成吗？', '会', '不会'],
-  ['结果是奇数还是偶数？', '奇数', '偶数'],
-  ['结果会超过约定数值吗？', '会', '不会']
-]
-function migrate(s) {
-  const same = s.stage === 'guess' && s.questions.length === OLD_QUESTIONS.length &&
-    s.questions.every((q, i) => q.title === OLD_QUESTIONS[i][0] && q.a === OLD_QUESTIONS[i][1] && q.b === OLD_QUESTIONS[i][2])
-  return same ? { ...s, questions: fresh().questions } : s
-}
-
 function check(ok, message) {
   if (!ok) throw new Error(message || '操作已完成，请查看当前记录')
 }
@@ -92,4 +80,4 @@ function update(s, action, args = {}, now = Date.now()) {
   }
 }
 
-module.exports = { fresh, migrate, update, pending, score, label }
+module.exports = { fresh, update, pending, score, label }
