@@ -1,0 +1,147 @@
+<view class="page">
+  <view class="nav" style="padding-top:{{top}}px;">
+    <view class="line navbar" style="height:{{bar}}px;padding-right:{{right}}px;">
+      <block wx:if="{{screen === 'main'}}">
+        <button class="uiverse-button link" bindtap="history" wx:if="{{!failed}}"><view class="clock"></view>历史记录</button>
+        <button class="uiverse-button link" wx:if="{{stage === 'guess' && !failed}}" bindtap="manage">编辑</button>
+      </block>
+      <button class="uiverse-button link" bindtap="back" wx:if="{{screen !== 'main'}}"><view class="chevron"></view>返回</button>
+      <button class="uiverse-button link" wx:if="{{screen === 'history'}}" bindtap="askClearHistory" disabled="{{!bill.end}}">清空</button>
+      <button wx:if="{{screen === 'manage'}}" class="uiverse-button link" bindtap="edit" data-id="0"><view class="plus"></view>添加</button>
+    </view>
+  </view>
+  <view class="empty" wx:if="{{failed}}">
+    <view>无法读取本机记录，请重试</view>
+    <button class="uiverse-button link" bindtap="restore">重新读取</button>
+  </view>
+  <block wx:if="{{!failed}}">
+    <block wx:if="{{screen === 'main'}}">
+      <view class="line headline">
+        <view class="title">{{stage === 'guess' ? '猜吧' : stage === 'actual' ? '判吧' : '本轮得分'}}</view>
+        <view class="round">第 {{number}} 轮</view>
+      </view>
+      <block wx:if="{{stage !== 'result'}}">
+        <view class="empty" wx:if="{{!total}}">添加一个问题和两个选项，开始预测</view>
+        <view class="questions" wx:if="{{total}}">
+          <view wx:for="{{questions}}" wx:key="id" class="question" id="q{{item.id}}">
+            <view class="line questionline">
+              <text class="prompt">{{item.title}}</text>
+              <text class="pred" wx:if="{{stage === 'actual'}}">预测 {{item.predicted}}</text>
+            </view>
+            <view class="options">
+              <button class="uiverse-button option {{(stage === 'guess' ? item.pick : item.actual) === 'a' ? 'chosen' : ''}}" aria-pressed="{{(stage === 'guess' ? item.pick : item.actual) === 'a'}}" bindtap="choose" data-id="{{item.id}}" data-mode="{{stage === 'guess' ? 'pick' : 'actual'}}" data-value="a"><text class="choice-label">{{item.a}}</text></button>
+              <button class="uiverse-button option {{(stage === 'guess' ? item.pick : item.actual) === 'b' ? 'chosen' : ''}}" aria-pressed="{{(stage === 'guess' ? item.pick : item.actual) === 'b'}}" bindtap="choose" data-id="{{item.id}}" data-mode="{{stage === 'guess' ? 'pick' : 'actual'}}" data-value="b"><text class="choice-label">{{item.b}}</text></button>
+            </view>
+        </view>
+        </view>
+      </block>
+      <block wx:if="{{stage === 'result'}}">
+        <view class="result">
+          <view class="big">{{earnings}}</view>
+          <view class="sub">猜对 {{hits}} 项，猜错 {{total - hits}} 项</view>
+        </view>
+        <view class="list">
+          <view wx:for="{{questions}}" wx:key="id" class="detail">
+            <view class="line"><text class="prompt">{{item.title}}</text><text class="points">{{item.hit ? '+1' : '-1'}}</text></view>
+            <view class="sub answers">预测 {{item.predicted}}　实际 {{item.outcome}}</view>
+        </view>
+        </view>
+      </block>
+      <view class="dock">
+        <view class="dockinner">
+          <button class="uiverse-button primary" bindtap="advance">{{!total ? '添加' : stage === 'guess' ? '确认猜测' : stage === 'actual' ? '确认结算' : '结束本轮，开始下一轮'}}</button>
+        </view>
+      </view>
+    </block>
+    <block wx:if="{{screen === 'manage'}}">
+      <view class="headline title">修改选项</view>
+      <view class="empty" wx:if="{{!total}}">还没有项目</view>
+      <view class="questions" wx:if="{{total}}">
+        <button class="question editrow" wx:for="{{questions}}" wx:key="id" data-id="{{item.id}}" bindtap="edit">
+          <view class="line questionline">
+            <text class="prompt">{{item.title}}</text>
+            <text class="editword uiverse-button">编辑</text>
+          </view>
+          <view class="options">
+            <text class="uiverse-button option">{{item.a}}</text>
+            <text class="uiverse-button option">{{item.b}}</text>
+          </view>
+        </button>
+      </view>
+      <view class="dock"><view class="dockinner"><button class="uiverse-button primary" bindtap="back">完成</button></view></view>
+    </block>
+    <block wx:if="{{screen === 'history'}}">
+      <view class="headline title">历史记录</view>
+      <view class="summary">
+        <view class="sub">待总结算 · {{bill.count}} 轮</view>
+        <view class="total">{{payment}}</view>
+      </view>
+      <view wx:if="{{!groups[0].count && groups.length === 1}}" class="empty">结束本轮后，记录会保存在这里。</view>
+      <block wx:for="{{groups}}" wx:key="id" wx:for-item="group">
+        <view class="group" wx:if="{{group.count}}">
+          <view wx:if="{{group.closed}}" class="closed">
+            <view class="line"><text class="strong">已结清 · {{group.count}} 轮</text><text class="strong">{{group.amount}}</text></view>
+            <view class="sub stamp">{{group.title}}</view>
+          </view>
+          <view class="list">
+            <view class="record" wx:for="{{group.rounds}}" wx:key="number" wx:for-item="r">
+              <button class="line recordbtn" bindtap="toggle" data-number="{{r.number}}">
+                <view><view class="prompt">第 {{r.number}} 轮</view><view class="sub stamp">{{r.date}}</view></view>
+                <view class="line"><text class="amount">{{r.amount}}</text><text class="expand uiverse-button">{{selected === r.number ? '收起' : '明细'}}</text></view>
+              </button>
+              <view class="expanded" wx:if="{{selected === r.number}}">
+                <view wx:for="{{expanded}}" wx:key="id" class="detail">
+                  <view class="line"><text class="prompt">{{item.title}}</text><text class="points">{{item.hit ? '+1' : '-1'}}</text></view>
+                  <view class="sub answers">预测 {{item.predicted}}　实际 {{item.outcome}}</view>
+                </view>
+              </view>
+          </view>
+          </view>
+        </view>
+      </block>
+      <view class="dock"><view class="dockinner"><button class="uiverse-button primary" bindtap="askSettle" disabled="{{!bill.count}}">开始总结算</button></view></view>
+    </block>
+    <block wx:if="{{modal}}">
+      <view class="mask" catchtouchmove="noop" bindtap="cancel"></view>
+      <view class="dialog {{modal === 'edit' ? 'sheet' : 'alert'}}" aria-role="dialog">
+        <block wx:if="{{modal === 'edit'}}">
+          <view class="line">
+            <view class="dialogtitle">{{editing.id ? '修改选项' : '添加'}}</view>
+            <button wx:if="{{editing.id}}" bindtap="askRemove" class="uiverse-button link">删除</button>
+          </view>
+          <view class="field">问题</view>
+          <input class="input" value="{{editing.title}}" placeholder="输入预测问题" data-field="title" bindinput="input" maxlength="50" cursor-spacing="112"/>
+          <view class="field">选项一</view>
+          <input class="input" value="{{editing.a}}" placeholder="例如：是" data-field="a" bindinput="input" maxlength="20" cursor-spacing="112"/>
+          <view class="field">选项二</view>
+          <input class="input" value="{{editing.b}}" placeholder="例如：否" data-field="b" bindinput="input" maxlength="20" cursor-spacing="112"/>
+          <view class="error" wx:if="{{error}}">{{error}}</view>
+        </block>
+        <block wx:if="{{modal === 'remove'}}">
+          <view class="dialogtitle">删除这个项目？</view>
+          <view class="message">“{{editing.title}}”将从本轮和之后的预测中移除，历史记录不变。</view>
+        </block>
+        <block wx:if="{{modal === 'lock'}}">
+          <view class="dialogtitle">确认本轮猜测？</view>
+          <view class="message">确认后，{{total}} 项预测将锁定，不能再修改。</view>
+        </block>
+        <block wx:if="{{modal === 'clear'}}">
+          <view class="dialogtitle">清空全部历史记录？</view>
+          <view class="message">将永久删除 {{bill.end}} 轮记录<text wx:if="{{bill.count}}">，其中 {{bill.count}} 轮尚未结清</text>。保留当前轮次的预测和项目设置。</view>
+        </block>
+        <block wx:if="{{modal === 'settle'}}">
+          <view class="dialogtitle">{{payment}}</view>
+          <view class="message">本次共 {{bill.count}} 轮。确认后保留明细，下次重新累计。</view>
+        </block>
+        <view class="options dialogactions">
+          <button class="uiverse-button option" bindtap="cancel">取消</button>
+          <button class="uiverse-button primary flex" wx:if="{{modal === 'edit'}}" bindtap="save">保存</button>
+          <button class="uiverse-button primary flex" wx:if="{{modal === 'remove'}}" bindtap="remove">确认删除</button>
+          <button class="uiverse-button primary flex" wx:if="{{modal === 'lock'}}" bindtap="lock">确认锁定</button>
+          <button class="uiverse-button primary flex" wx:if="{{modal === 'settle'}}" bindtap="settle">确认结清</button>
+          <button class="uiverse-button primary flex" wx:if="{{modal === 'clear'}}" bindtap="clearHistory">确认清空</button>
+        </view>
+      </view>
+    </block>
+  </block>
+</view>

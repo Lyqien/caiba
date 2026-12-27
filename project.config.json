@@ -1,0 +1,16 @@
+{
+  "description": "猜吧 · 押注记录",
+  "miniprogramRoot": "mini/",
+  "projectname": "猜吧",
+  "appid": "touristappid",
+  "compileType": "miniprogram",
+  "setting": {
+    "es6": true,
+    "postcss": true,
+    "minified": true,
+    "enhance": true
+  },
+  "packOptions": {
+    "ignore": []
+  }
+}

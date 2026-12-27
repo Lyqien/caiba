@@ -1,0 +1,566 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>猜吧</title><style>/*
+From Uiverse.io by levxyca - https://uiverse.io/levxyca/tidy-mayfly-7
+MIT License, Copyright (c) levxyca (Leticia 'levxyca')
+*/
+page { background:#fff; color:#24242a; font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",sans-serif; }
+div, button, input { box-sizing:border-box; }
+button { display:block; width:auto; margin:0; padding:0; border:0; border-radius:0; background:transparent; color:inherit; font-family:inherit; font-size:16px; font-weight:400; line-height:1.4; text-align:center; overflow:visible; }
+button::after { border:0; }
+.line { display:flex; align-items:center; justify-content:space-between; }
+.flex { flex:1; min-width:0; }
+.page { max-width:540px; margin:0 auto; padding:0 18px 118px; padding-bottom:calc(118px + env(safe-area-inset-bottom)); }
+.nav { position:sticky; top:0; z-index:3; margin:0 -18px; background:rgba(255,255,255,.9); -webkit-backdrop-filter:blur(22px); backdrop-filter:blur(22px); }
+.navbar { padding-left:18px; }
+.link, .editword, .expand { display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; border-radius:100px; white-space:nowrap; box-sizing:border-box; font-size:15px; font-weight:500; }
+.link { padding:0 15px; min-height:37px; }
+.chevron { width:10px; height:10px; border-left:2px solid; border-bottom:2px solid; transform:rotate(45deg); margin:0 4px 0 2px; }
+.clock, .plus { height:16px; width:16px; position:relative; margin-right:6px; }
+.clock { border:1.6px solid; border-radius:50%; }
+.clock::before, .clock::after, .plus::before, .plus::after { content:""; position:absolute; background:currentColor; border-radius:2px; }
+.clock::before { width:1.5px; height:5px; bottom:45%; left:calc(50% - .75px); }
+.clock::after { width:4px; height:1.5px; top:45%; left:49%; transform:rotate(30deg); transform-origin:0 50%; }
+.plus::before { width:14px; height:2px; left:1px; top:7px; }
+.plus::after { width:2px; height:14px; top:1px; left:7px; }
+.headline { margin:16px 3px 20px; line-height:1.22; }
+.title { font-size:33px; font-weight:700; letter-spacing:-1.1px; }
+.round { color:#65656e; font-weight:500; font-size:16px; padding-top:8px; font-variant-numeric:tabular-nums; }
+.sub, .pred { color:#65656e; font-size:14px; font-weight:400; }
+/*
+From Uiverse.io by pharmacist-sabot - https://uiverse.io/pharmacist-sabot/plastic-fly-44
+MIT License, Copyright (c) pharmacist-sabot (Suradet P150)
+*/
+.question, .list, .result, .summary, .expanded {
+  background:#fff;
+  border:2px solid;
+  border-color:#d9d7da #77737a #77737a #d9d7da;
+  border-radius:2px;
+  box-shadow:inset 1px 1px #f1eff2;
+}
+.list { padding:0 17px; overflow:hidden; }
+.record, .detail { border-bottom:1px solid #f1dce6; }
+.record:last-child, .detail:last-child { border-bottom:0; }
+.question { padding:16px 17px 17px; }
+.question + .question { margin-top:12px; }
+.questionline { min-height:30px; margin-bottom:12px; }
+.prompt { font-size:17px; line-height:1.38; font-weight:500; word-break:break-all; }
+.pred { margin-left:10px; flex-shrink:0; max-width:40%; word-break:break-all; text-align:right; }
+.options { display:flex; align-items:stretch; }
+.question .option + .option { margin-left:12px; }
+.option, .primary { display:flex; justify-content:center; align-items:center; font-weight:500; word-break:break-all; }
+.option { flex:1; min-width:0; min-height:44px; padding:7px 10px; font-size:16px; }
+.question .option { padding-left:22px; padding-right:22px; }
+.choice-label { display:inline-block; position:relative; min-width:0; max-width:100%; }
+.chosen .choice-label::before {
+  content:"";
+  position:absolute;
+  right:100%;
+  margin-right:6px;
+  top:50%;
+  width:10px;
+  height:5px;
+  color:#f5a8c8;
+  border-left:2px solid;
+  border-bottom:2px solid;
+  transform:translateY(-65%) rotate(-45deg);
+}
+.empty { padding:60px 15px; text-align:center; color:#65656e; font-size:15px; }
+.empty .link { margin:16px auto 0; }
+.primary { min-height:54px; font-size:17px; font-weight:600; padding:12px 16px; }
+.dock { position:fixed; z-index:4; bottom:0; left:0; right:0; background:linear-gradient(to bottom,rgba(255,255,255,0),#fff 34%); padding-bottom:env(safe-area-inset-bottom); }
+.dockinner { max-width:540px; margin:0 auto; padding:23px 18px 17px; }
+.dockinner .primary { width:100%; }
+.editrow, .recordbtn { width:100%; text-align:left; }
+.editrow .option { box-sizing:border-box; text-align:center; }
+.recordbtn { padding:16px 0; }
+.editword, .expand { font-size:14px; margin-left:16px; padding:0 15px; min-height:34px; }
+.editrow .editword { min-height:26px; padding:0 10px; border-radius:8px; background:#66666a; font-size:13px; }
+.answers { word-break:break-all; margin-top:5px; }
+.result, .summary { text-align:center; padding:21px 14px 23px; margin-bottom:20px; }
+.total, .big { font-size:54px; font-weight:650; line-height:1.18; letter-spacing:-1.8px; font-variant-numeric:tabular-nums; }
+.total { margin-top:5px; }
+.big { margin-bottom:6px; }
+.detail { padding:16px 0; }
+.points, .amount { margin-left:10px; font-weight:600; font-size:20px; font-variant-numeric:tabular-nums; }
+.closed { margin:27px 12px 9px; }
+.strong { font-size:16px; font-weight:600; }
+.stamp { font-size:13px; margin-top:4px; }
+.expanded { margin:0 0 16px; padding:0 14px; }
+.expanded .prompt, .expanded .points { font-size:15px; }
+.expanded .detail { padding:13px 0; }
+.expanded .answers { font-size:13px; }
+.mask { position:fixed; left:0; right:0; top:0; bottom:0; z-index:8; background:rgba(0,0,0,.24); }
+.dialog { position:fixed; left:50%; z-index:9; max-height:88vh; overflow-y:auto; width:calc(100% - 36px); background:rgba(255,255,255,.98); -webkit-backdrop-filter:blur(24px); backdrop-filter:blur(24px); }
+.alert { top:48%; transform:translate(-50%,-50%); width:calc(100% - 48px); max-width:368px; padding:30px 26px 26px; border-radius:28px; text-align:center; }
+.dialogtitle { font-size:19px; font-weight:600; }
+.message { margin:7px 7px 0; font-size:14px; line-height:1.5; color:#50505a; word-break:break-all; }
+.dialogactions { margin-top:22px; }
+.dialogactions .primary { margin-left:10px; font-size:16px; padding:8px; }
+.dialogactions button { min-height:45px; }
+.alert .message { margin:10px 0 0; }
+.alert .dialogactions { margin-top:26px; }
+.alert .dialogactions .primary { margin-left:14px; }
+.sheet { top:50%; transform:translate(-50%,-50%); max-width:370px; padding:22px 20px 20px; border-radius:28px; background:#fff; overscroll-behavior:contain; }
+.sheet .dialogtitle { font-size:23px; }
+.field { margin:16px 10px 6px; font-size:14px; color:#65656e; }
+.input { width:100%; height:48px; border-radius:13px; padding:0 14px; font-size:17px; background:#fff; color:#24242a; box-shadow:inset 0 0 0 1px #eed1df; }
+.error { font-size:14px; font-weight:500; margin:10px 10px 0; }
+.sheet .dialogactions button { min-height:50px; }
+.uiverse-button {
+  color:#fafafa;
+  text-transform:uppercase;
+  background:#252525;
+  border:2px solid #fafafa;
+  border-radius:10px;
+  box-shadow:0 0 0 1px #252525, 3px 3px #fafafa, 3px 3px 0 1px #252525;
+  cursor:pointer;
+}
+.uiverse-button.chosen { border-color:#f5a8c8; }
+.uiverse-button[disabled] { opacity:.46; cursor:default; }
+.uiverse-button.button-hover { background:#252525; color:#fafafa; }
+.editrow.button-hover, .recordbtn.button-hover { background:#fff; color:inherit; }
+.uiverse-button:not([disabled]):active, .uiverse-button:not([disabled]).button-hover,
+.editrow:active .editword, .editrow.button-hover .editword,
+.recordbtn:active .uiverse-button, .recordbtn.button-hover .uiverse-button {
+  box-shadow:0 0 0 1px #252525;
+  transform:translate(3px,3px);
+}
+@keyframes alertIn {
+  from { transform:translate(-50%,-50%) scale(.95); opacity:.45; }
+  to { transform:translate(-50%,-50%) scale(1); opacity:1; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .sheet, .alert { animation:alertIn .16s ease-out; }
+}
+@media (max-height:760px) {
+  .headline { margin-top:10px; margin-bottom:15px; }
+  .title { font-size:30px; }
+  .question { padding:13px 15px; }
+  .question + .question { margin-top:10px; }
+  .questionline { margin-bottom:9px; }
+  .dockinner { padding-top:18px; padding-bottom:12px; }
+  .primary { min-height:49px; }
+}
+@media (max-width:355px) {
+  .page { padding-left:13px; padding-right:13px; }
+  .nav { margin:0 -13px; }
+  .navbar { padding-left:13px; }
+  .link { font-size:14px; padding:0 11px; }
+  .list { padding:0 14px; }
+  .dockinner { padding-left:13px; padding-right:13px; }
+  .editword, .expand { margin-left:10px; padding:0 12px; }
+  .prompt, .option { font-size:16px; }
+  .stamp { font-size:12px; }
+}
+
+* { -webkit-tap-highlight-color:transparent; }
+html { background:#fff; }
+body { margin:0 auto; max-width:480px; min-height:100vh; }
+main { padding-top:env(safe-area-inset-top); }
+button { font-family:inherit; cursor:pointer; }
+button:disabled { cursor:default; }
+input { border:0; font-family:inherit; }
+button:focus-visible,input:focus-visible { outline:2px solid #943456; outline-offset:2px; }
+.nav { top:env(safe-area-inset-top); }
+.navbar { padding-right:18px!important; }
+.dock { margin:auto; max-width:480px; }
+.dialog { max-height:88dvh; }
+#toast:not(:empty) { position:fixed; z-index:20; bottom:18%; left:50%; transform:translateX(-50%); border-radius:9px; padding:12px 17px; color:#71334f; background:#fff6fa; box-shadow:0 0 0 1px #eed1df; width:max-content; max-width:75vw; pointer-events:none; font-size:14px; }
+.modal-open { overflow:hidden; }
+@media(max-width:355px){.navbar {padding-right:13px!important;}}
+@media(min-width:520px){.navbar { height:72px!important; }}
+.sheet { top:var(--visible-center,50%); max-height:var(--available,88dvh); }
+.dialog.still { animation:none; }
+
+</style><body><main></main><div role="status" id="toast"></div><script>(function(){
+const model={exports:{}}
+;(function(module){ // 轮次只在“结束本轮”时写入历史。批次覆盖连续且不重叠的轮次。
+function fresh() {
+  return {
+    version: 1, stage: 'guess', nextId: 5, history: [], batches: [],
+    questions: [
+      { id: 1, title: '这次能达成目标吗？', a: '能', b: '不能' },
+      { id: 2, title: '会在约定时间前完成吗？', a: '会', b: '不会' },
+      { id: 3, title: '结果是奇数还是偶数？', a: '奇数', b: '偶数' },
+      { id: 4, title: '结果会超过约定数值吗？', a: '会', b: '不会' }
+    ]
+  }
+}
+
+function check(ok, message) {
+  if (!ok) throw new Error(message || '操作已完成，请查看当前记录')
+}
+function score(list) {
+  return list.reduce((n, q) => n + (q.pick === q.actual ? 1 : -1), 0)
+}
+function pending(s) {
+  const last = s.batches[s.batches.length - 1]
+  const start = last ? last.end : 0
+  const rounds = s.history.slice(start)
+  return { start, end: s.history.length, count: rounds.length,
+    net: rounds.reduce((n, r) => n + r.net, 0) }
+}
+function label(n) {
+  return n >= 0 ? '+' + n : String(n)
+}
+function update(s, action, args = {}, now = Date.now()) {
+  const list = s.questions
+  const draft = s.stage === 'guess'
+  switch (action) {
+    case 'save': {
+      check(draft, '本轮已锁定')
+      const { id } = args
+      const title = args.title.trim(), a = args.a.trim(), b = args.b.trim()
+      check(title && a && b, '请填好问题和两个选项')
+      check(a !== b, '两个选项需要不同')
+      const data = { title, a, b }
+      if (id) {
+        check(list.some(q => q.id === id))
+        return { ...s, questions: list.map(q => {
+          if (q.id !== id || (title === q.title && a === q.a && b === q.b)) return q
+          return { ...data, id }
+        }) }
+      }
+      return { ...s, nextId: s.nextId + 1,
+        questions: list.concat({ ...data, id: s.nextId }) }
+    }
+    case 'remove':
+      check(draft && list.some(q => q.id === args.id))
+      return { ...s, questions: list.filter(q => q.id !== args.id) }
+    case 'pick':
+    case 'actual':
+      check((action === 'pick' && draft) || (action === 'actual' && s.stage === 'actual'), '本轮答案已锁定')
+      check(list.some(q => q.id === args.id) && ['a','b'].includes(args.value))
+      return { ...s, questions: list.map(q => q.id === args.id ? { ...q, [action]: args.value } : q) }
+    case 'lock':
+      check(draft && list.length && list.every(q => q.pick), '请先完成全部预测')
+      return { ...s, stage: 'actual' }
+    case 'score':
+      check(s.stage === 'actual' && list.every(q => q.actual), '请选完全部实际结果')
+      return { ...s, stage: 'result' }
+    case 'finish': {
+      check(s.stage === 'result')
+      const record = { number: s.history.length + 1, time: now, net: score(list), questions: list }
+      const questions = list.map(({id, title, a, b}) => ({id, title, a, b}))
+      return { ...s, stage: 'guess', questions, history: s.history.concat(record) }
+    }
+    case 'clearHistory':
+      check(s.history.length, '暂无历史记录')
+      return { ...s, history: [], batches: [] }
+    case 'settle': {
+      const bill = pending(s)
+      check(bill.count && args.end === bill.end && args.start === bill.start, '没有可结算的新记录')
+      return { ...s, batches: s.batches.concat({ ...bill, time: now }) }
+    }
+    default: throw new Error('未知操作')
+  }
+}
+
+module.exports = { fresh, update, pending, score, label }
+ })(model)
+const main=document.querySelector('main'),toast=document.querySelector('#toast')
+let vm,timer
+function esc(value) {
+  return String(value==null?'':value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
+}
+function render() {
+  const {screen,stage,questions,total,number,hits,earnings,
+    groups,bill,payment,top,bar,right,failed,modal,error,editing,expanded,selected}=vm.data
+  let out=''
+  out+='<div';out+=" class=\""+esc("page")+'"';out+='>';out+='<div';out+=" class=\""+esc("nav")+'"';out+=" style=\""+esc("padding-top:"+(top)+"px;")+'"';out+='>';out+='<div';out+=" class=\""+esc("line navbar")+'"';out+=" style=\""+esc("height:"+(bar)+"px;padding-right:"+(right)+"px;")+'"';out+='>';if(screen === 'main'){if(!failed){out+='<button';out+=" class=\""+esc("uiverse-button link")+'"';out+=" data-tap=\""+esc("history")+'"';out+='>';out+='<div';out+=" class=\""+esc("clock")+'"';out+='>';out+='</div>';
+out+=esc("历史记录");out+='</button>';}
+if(stage === 'guess' && !failed){out+='<button';out+=" class=\""+esc("uiverse-button link")+'"';out+=" data-tap=\""+esc("manage")+'"';out+='>';out+=esc("编辑");out+='</button>';}}
+if(screen !== 'main'){out+='<button';out+=" class=\""+esc("uiverse-button link")+'"';out+=" data-tap=\""+esc("back")+'"';out+='>';out+='<div';out+=" class=\""+esc("chevron")+'"';out+='>';out+='</div>';
+out+=esc("返回");out+='</button>';}
+if(screen === 'history'){out+='<button';out+=" class=\""+esc("uiverse-button link")+'"';out+=" data-tap=\""+esc("askClearHistory")+'"';out+=(!bill.end)?' disabled':'';out+='>';out+=esc("清空");out+='</button>';}
+if(screen === 'manage'){out+='<button';out+=" class=\""+esc("uiverse-button link")+'"';out+=" data-tap=\""+esc("edit")+'"';out+=" data-id=\""+esc("0")+'"';out+='>';out+='<div';out+=" class=\""+esc("plus")+'"';out+='>';out+='</div>';
+out+=esc("添加");out+='</button>';}out+='</div>';out+='</div>';
+if(failed){out+='<div';out+=" class=\""+esc("empty")+'"';out+='>';out+='<div';out+='>';out+=esc("无法读取本机记录，请重试");out+='</div>';
+out+='<button';out+=" class=\""+esc("uiverse-button link")+'"';out+=" data-tap=\""+esc("restore")+'"';out+='>';out+=esc("重新读取");out+='</button>';out+='</div>';}
+if(!failed){if(screen === 'main'){out+='<div';out+=" class=\""+esc("line headline")+'"';out+='>';out+='<div';out+=" class=\""+esc("title")+'"';out+='>';out+=esc((stage === 'guess' ? '猜吧' : stage === 'actual' ? '判吧' : '本轮得分'));out+='</div>';
+out+='<div';out+=" class=\""+esc("round")+'"';out+='>';out+=esc("第 "+(number)+" 轮");out+='</div>';out+='</div>';
+if(stage !== 'result'){if(!total){out+='<div';out+=" class=\""+esc("empty")+'"';out+='>';out+=esc("添加一个问题和两个选项，开始预测");out+='</div>';}
+if(total){out+='<div';out+=" class=\""+esc("questions")+'"';out+='>';(questions).forEach((item,index)=>{out+='<div';out+=" class=\""+esc("question")+'"';out+=" id=\""+esc("q"+(item.id))+'"';out+='>';out+='<div';out+=" class=\""+esc("line questionline")+'"';out+='>';out+='<span';out+=" class=\""+esc("prompt")+'"';out+='>';out+=esc((item.title));out+='</span>';
+if(stage === 'actual'){out+='<span';out+=" class=\""+esc("pred")+'"';out+='>';out+=esc("预测 "+(item.predicted));out+='</span>';}out+='</div>';
+out+='<div';out+=" class=\""+esc("options")+'"';out+='>';out+='<button';out+=" class=\""+esc("uiverse-button option "+((stage === 'guess' ? item.pick : item.actual) === 'a' ? 'chosen' : ''))+'"';out+=" aria-pressed=\""+esc(((stage === 'guess' ? item.pick : item.actual) === 'a'))+'"';out+=" data-tap=\""+esc("choose")+'"';out+=" data-id=\""+esc((item.id))+'"';out+=" data-mode=\""+esc((stage === 'guess' ? 'pick' : 'actual'))+'"';out+=" data-value=\""+esc("a")+'"';out+='>';out+='<span';out+=" class=\""+esc("choice-label")+'"';out+='>';out+=esc((item.a));out+='</span>';out+='</button>';
+out+='<button';out+=" class=\""+esc("uiverse-button option "+((stage === 'guess' ? item.pick : item.actual) === 'b' ? 'chosen' : ''))+'"';out+=" aria-pressed=\""+esc(((stage === 'guess' ? item.pick : item.actual) === 'b'))+'"';out+=" data-tap=\""+esc("choose")+'"';out+=" data-id=\""+esc((item.id))+'"';out+=" data-mode=\""+esc((stage === 'guess' ? 'pick' : 'actual'))+'"';out+=" data-value=\""+esc("b")+'"';out+='>';out+='<span';out+=" class=\""+esc("choice-label")+'"';out+='>';out+=esc((item.b));out+='</span>';out+='</button>';out+='</div>';out+='</div>';});out+='</div>';}}
+if(stage === 'result'){out+='<div';out+=" class=\""+esc("result")+'"';out+='>';out+='<div';out+=" class=\""+esc("big")+'"';out+='>';out+=esc((earnings));out+='</div>';
+out+='<div';out+=" class=\""+esc("sub")+'"';out+='>';out+=esc("猜对 "+(hits)+" 项，猜错 "+(total - hits)+" 项");out+='</div>';out+='</div>';
+out+='<div';out+=" class=\""+esc("list")+'"';out+='>';(questions).forEach((item,index)=>{out+='<div';out+=" class=\""+esc("detail")+'"';out+='>';out+='<div';out+=" class=\""+esc("line")+'"';out+='>';out+='<span';out+=" class=\""+esc("prompt")+'"';out+='>';out+=esc((item.title));out+='</span>';
+out+='<span';out+=" class=\""+esc("points")+'"';out+='>';out+=esc((item.hit ? '+1' : '-1'));out+='</span>';out+='</div>';
+out+='<div';out+=" class=\""+esc("sub answers")+'"';out+='>';out+=esc("预测 "+(item.predicted)+"　实际 "+(item.outcome));out+='</div>';out+='</div>';});out+='</div>';}
+out+='<div';out+=" class=\""+esc("dock")+'"';out+='>';out+='<div';out+=" class=\""+esc("dockinner")+'"';out+='>';out+='<button';out+=" class=\""+esc("uiverse-button primary")+'"';out+=" data-tap=\""+esc("advance")+'"';out+='>';out+=esc((!total ? '添加' : stage === 'guess' ? '确认猜测' : stage === 'actual' ? '确认结算' : '结束本轮，开始下一轮'));out+='</button>';out+='</div>';out+='</div>';}
+if(screen === 'manage'){out+='<div';out+=" class=\""+esc("headline title")+'"';out+='>';out+=esc("修改选项");out+='</div>';
+if(!total){out+='<div';out+=" class=\""+esc("empty")+'"';out+='>';out+=esc("还没有项目");out+='</div>';}
+if(total){out+='<div';out+=" class=\""+esc("questions")+'"';out+='>';(questions).forEach((item,index)=>{out+='<button';out+=" class=\""+esc("question editrow")+'"';out+=" data-id=\""+esc((item.id))+'"';out+=" data-tap=\""+esc("edit")+'"';out+='>';out+='<div';out+=" class=\""+esc("line questionline")+'"';out+='>';out+='<span';out+=" class=\""+esc("prompt")+'"';out+='>';out+=esc((item.title));out+='</span>';
+out+='<span';out+=" class=\""+esc("editword uiverse-button")+'"';out+='>';out+=esc("编辑");out+='</span>';out+='</div>';
+out+='<div';out+=" class=\""+esc("options")+'"';out+='>';out+='<span';out+=" class=\""+esc("uiverse-button option")+'"';out+='>';out+=esc((item.a));out+='</span>';
+out+='<span';out+=" class=\""+esc("uiverse-button option")+'"';out+='>';out+=esc((item.b));out+='</span>';out+='</div>';out+='</button>';});out+='</div>';}
+out+='<div';out+=" class=\""+esc("dock")+'"';out+='>';out+='<div';out+=" class=\""+esc("dockinner")+'"';out+='>';out+='<button';out+=" class=\""+esc("uiverse-button primary")+'"';out+=" data-tap=\""+esc("back")+'"';out+='>';out+=esc("完成");out+='</button>';out+='</div>';out+='</div>';}
+if(screen === 'history'){out+='<div';out+=" class=\""+esc("headline title")+'"';out+='>';out+=esc("历史记录");out+='</div>';
+out+='<div';out+=" class=\""+esc("summary")+'"';out+='>';out+='<div';out+=" class=\""+esc("sub")+'"';out+='>';out+=esc("待总结算 · "+(bill.count)+" 轮");out+='</div>';
+out+='<div';out+=" class=\""+esc("total")+'"';out+='>';out+=esc((payment));out+='</div>';out+='</div>';
+if(!groups[0].count && groups.length === 1){out+='<div';out+=" class=\""+esc("empty")+'"';out+='>';out+=esc("结束本轮后，记录会保存在这里。");out+='</div>';}
+(groups).forEach((group,index)=>{if(group.count){out+='<div';out+=" class=\""+esc("group")+'"';out+='>';if(group.closed){out+='<div';out+=" class=\""+esc("closed")+'"';out+='>';out+='<div';out+=" class=\""+esc("line")+'"';out+='>';out+='<span';out+=" class=\""+esc("strong")+'"';out+='>';out+=esc("已结清 · "+(group.count)+" 轮");out+='</span>';
+out+='<span';out+=" class=\""+esc("strong")+'"';out+='>';out+=esc((group.amount));out+='</span>';out+='</div>';
+out+='<div';out+=" class=\""+esc("sub stamp")+'"';out+='>';out+=esc((group.title));out+='</div>';out+='</div>';}
+out+='<div';out+=" class=\""+esc("list")+'"';out+='>';(group.rounds).forEach((r,index)=>{out+='<div';out+=" class=\""+esc("record")+'"';out+='>';out+='<button';out+=" class=\""+esc("line recordbtn")+'"';out+=" data-tap=\""+esc("toggle")+'"';out+=" data-number=\""+esc((r.number))+'"';out+='>';out+='<div';out+='>';out+='<div';out+=" class=\""+esc("prompt")+'"';out+='>';out+=esc("第 "+(r.number)+" 轮");out+='</div>';
+out+='<div';out+=" class=\""+esc("sub stamp")+'"';out+='>';out+=esc((r.date));out+='</div>';out+='</div>';
+out+='<div';out+=" class=\""+esc("line")+'"';out+='>';out+='<span';out+=" class=\""+esc("amount")+'"';out+='>';out+=esc((r.amount));out+='</span>';
+out+='<span';out+=" class=\""+esc("expand uiverse-button")+'"';out+='>';out+=esc((selected === r.number ? '收起' : '明细'));out+='</span>';out+='</div>';out+='</button>';
+if(selected === r.number){out+='<div';out+=" class=\""+esc("expanded")+'"';out+='>';(expanded).forEach((item,index)=>{out+='<div';out+=" class=\""+esc("detail")+'"';out+='>';out+='<div';out+=" class=\""+esc("line")+'"';out+='>';out+='<span';out+=" class=\""+esc("prompt")+'"';out+='>';out+=esc((item.title));out+='</span>';
+out+='<span';out+=" class=\""+esc("points")+'"';out+='>';out+=esc((item.hit ? '+1' : '-1'));out+='</span>';out+='</div>';
+out+='<div';out+=" class=\""+esc("sub answers")+'"';out+='>';out+=esc("预测 "+(item.predicted)+"　实际 "+(item.outcome));out+='</div>';out+='</div>';});out+='</div>';}out+='</div>';});out+='</div>';out+='</div>';}});
+out+='<div';out+=" class=\""+esc("dock")+'"';out+='>';out+='<div';out+=" class=\""+esc("dockinner")+'"';out+='>';out+='<button';out+=" class=\""+esc("uiverse-button primary")+'"';out+=" data-tap=\""+esc("askSettle")+'"';out+=(!bill.count)?' disabled':'';out+='>';out+=esc("开始总结算");out+='</button>';out+='</div>';out+='</div>';}
+if(modal){out+='<div';out+=" class=\""+esc("mask")+'"';out+=" data-tap=\""+esc("cancel")+'"';out+='>';out+='</div>';
+out+='<div';out+=" class=\""+esc("dialog "+(modal === 'edit' ? 'sheet' : 'alert'))+'"';out+=" role=\""+esc("dialog")+'"';out+='>';if(modal === 'edit'){out+='<div';out+=" class=\""+esc("line")+'"';out+='>';out+='<div';out+=" class=\""+esc("dialogtitle")+'"';out+='>';out+=esc((editing.id ? '修改选项' : '添加'));out+='</div>';
+if(editing.id){out+='<button';out+=" data-tap=\""+esc("askRemove")+'"';out+=" class=\""+esc("uiverse-button link")+'"';out+='>';out+=esc("删除");out+='</button>';}out+='</div>';
+out+='<div';out+=" class=\""+esc("field")+'"';out+='>';out+=esc("问题");out+='</div>';
+out+='<input';out+=" class=\""+esc("input")+'"';out+=" value=\""+esc((editing.title))+'"';out+=" placeholder=\""+esc("输入预测问题")+'"';out+=" data-field=\""+esc("title")+'"';out+=" data-input=\""+esc("input")+'"';out+=" maxlength=\""+esc("50")+'"';out+='>';
+out+='<div';out+=" class=\""+esc("field")+'"';out+='>';out+=esc("选项一");out+='</div>';
+out+='<input';out+=" class=\""+esc("input")+'"';out+=" value=\""+esc((editing.a))+'"';out+=" placeholder=\""+esc("例如：是")+'"';out+=" data-field=\""+esc("a")+'"';out+=" data-input=\""+esc("input")+'"';out+=" maxlength=\""+esc("20")+'"';out+='>';
+out+='<div';out+=" class=\""+esc("field")+'"';out+='>';out+=esc("选项二");out+='</div>';
+out+='<input';out+=" class=\""+esc("input")+'"';out+=" value=\""+esc((editing.b))+'"';out+=" placeholder=\""+esc("例如：否")+'"';out+=" data-field=\""+esc("b")+'"';out+=" data-input=\""+esc("input")+'"';out+=" maxlength=\""+esc("20")+'"';out+='>';
+if(error){out+='<div';out+=" class=\""+esc("error")+'"';out+='>';out+=esc((error));out+='</div>';}}
+if(modal === 'remove'){out+='<div';out+=" class=\""+esc("dialogtitle")+'"';out+='>';out+=esc("删除这个项目？");out+='</div>';
+out+='<div';out+=" class=\""+esc("message")+'"';out+='>';out+=esc("“"+(editing.title)+"”将从本轮和之后的预测中移除，历史记录不变。");out+='</div>';}
+if(modal === 'lock'){out+='<div';out+=" class=\""+esc("dialogtitle")+'"';out+='>';out+=esc("确认本轮猜测？");out+='</div>';
+out+='<div';out+=" class=\""+esc("message")+'"';out+='>';out+=esc("确认后，"+(total)+" 项预测将锁定，不能再修改。");out+='</div>';}
+if(modal === 'clear'){out+='<div';out+=" class=\""+esc("dialogtitle")+'"';out+='>';out+=esc("清空全部历史记录？");out+='</div>';
+out+='<div';out+=" class=\""+esc("message")+'"';out+='>';out+=esc("将永久删除 "+(bill.end)+" 轮记录");
+if(bill.count){out+='<span';out+='>';out+=esc("，其中 "+(bill.count)+" 轮尚未结清");out+='</span>';}
+out+=esc("。保留当前轮次的预测和项目设置。");out+='</div>';}
+if(modal === 'settle'){out+='<div';out+=" class=\""+esc("dialogtitle")+'"';out+='>';out+=esc((payment));out+='</div>';
+out+='<div';out+=" class=\""+esc("message")+'"';out+='>';out+=esc("本次共 "+(bill.count)+" 轮。确认后保留明细，下次重新累计。");out+='</div>';}
+out+='<div';out+=" class=\""+esc("options dialogactions")+'"';out+='>';out+='<button';out+=" class=\""+esc("uiverse-button option")+'"';out+=" data-tap=\""+esc("cancel")+'"';out+='>';out+=esc("取消");out+='</button>';
+if(modal === 'edit'){out+='<button';out+=" class=\""+esc("uiverse-button primary flex")+'"';out+=" data-tap=\""+esc("save")+'"';out+='>';out+=esc("保存");out+='</button>';}
+if(modal === 'remove'){out+='<button';out+=" class=\""+esc("uiverse-button primary flex")+'"';out+=" data-tap=\""+esc("remove")+'"';out+='>';out+=esc("确认删除");out+='</button>';}
+if(modal === 'lock'){out+='<button';out+=" class=\""+esc("uiverse-button primary flex")+'"';out+=" data-tap=\""+esc("lock")+'"';out+='>';out+=esc("确认锁定");out+='</button>';}
+if(modal === 'settle'){out+='<button';out+=" class=\""+esc("uiverse-button primary flex")+'"';out+=" data-tap=\""+esc("settle")+'"';out+='>';out+=esc("确认结清");out+='</button>';}
+if(modal === 'clear'){out+='<button';out+=" class=\""+esc("uiverse-button primary flex")+'"';out+=" data-tap=\""+esc("clearHistory")+'"';out+='>';out+=esc("确认清空");out+='</button>';}out+='</div>';out+='</div>';}}out+='</div>';
+  const wasEditing=main.querySelector('.sheet')
+  main.innerHTML=out
+  if(wasEditing)main.querySelector('.sheet')?.classList.add('still')
+  document.body.classList.toggle('modal-open',!!modal)
+  main.querySelectorAll('.nav,.dock,.question').forEach(el=>el.inert=!!modal)
+}
+const wx={
+  getWindowInfo(){return {statusBarHeight:0}},
+  getMenuButtonBoundingClientRect(){return {top:8,height:36,left:1}},
+  getStorageSync(key){return JSON.parse(localStorage.getItem(key)||'null')},
+  setStorageSync(key,val){localStorage.setItem(key,JSON.stringify(val))},
+  showToast({title,duration}){clearTimeout(timer);toast.textContent=title;timer=setTimeout(()=>toast.textContent='',duration)},
+  pageScrollTo(o){if(o.selector){const el=document.querySelector(o.selector);if(el) el.scrollIntoView({block:'center',behavior:'smooth'})}else scrollTo(0,0)}
+}
+function Page(obj){
+  vm=obj
+  vm.setData=function(patch){
+    if(patch.error==='' && Object.keys(patch).length===1){
+      vm.data.error=''
+      main.querySelector('.error')?.remove()
+      return
+    }
+    if(patch.error && vm.form)patch.editing={...vm.form}
+    Object.assign(vm.data,patch)
+    render()
+  }
+}
+;(function(require){ const book = require('../../book')
+const KEY = 'xiagu.book.v1'
+const pad = v => (v < 10 ? '0' : '') + v
+function date(t) {
+  const d = new Date(t)
+  return d.getFullYear() + '/' + pad(d.getMonth()+1) + '/' + pad(d.getDate()) +
+    '  ' + pad(d.getHours()) + ':' + pad(d.getMinutes())
+}
+function detail(q) {
+  return { ...q, predicted: q[q.pick] || '', outcome: q[q.actual] || '', hit: q.pick === q.actual }
+}
+function overview(s) {
+  const stage = s.stage
+  const questions = s.questions.map(detail)
+  const total = questions.length
+  const count = questions.filter(q => stage === 'guess' ? q.pick : q.actual).length
+  const net = stage === 'result' ? book.score(questions) : 0
+  return { stage, questions, total, count, number: s.history.length + 1,
+    hits: (total + net) / 2, earnings: book.label(net), ready: !!total && total === count }
+}
+function ledger(s) {
+  const bill = book.pending(s)
+  const groups = [bill].concat(s.batches.slice().reverse()).map((b, i) => ({
+    id: b.start, closed: i > 0, title: i ? date(b.time) : '待总结算',
+    amount: book.label(b.net), count: b.count,
+    rounds: s.history.slice(b.start,b.end).reverse().map(r => ({
+      number: r.number, date: date(r.time), amount: book.label(r.net), net: r.net
+    }))
+  }))
+  return {groups, bill, payment: book.label(bill.net)}
+}
+function navigation() {
+  try {
+    const info = wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync()
+    const capsule = wx.getMenuButtonBoundingClientRect()
+    if (capsule.height && capsule.left > 0) return {
+      top: info.statusBarHeight, bar: Math.max(44, capsule.height + 2*(capsule.top-info.statusBarHeight)),
+      right: info.windowWidth - capsule.left + 10
+    }
+  } catch(e) {}
+  return { top: 26, bar: 48, right: 100 }
+}
+function notice(title) {
+  wx.showToast({title, icon: 'none', duration: 2100})
+}
+Page({
+  data: { screen: 'main', stage: 'guess', top: 24, bar: 48, right: 100, questions: [], groups: [],
+    modal: '', editing: {}, selected: 0, expanded: [], error: '' },
+  onLoad() {
+    this.setData(navigation())
+    this.restore()
+  },
+  restore() {
+    try {
+      const saved = wx.getStorageSync(KEY)
+      const s = saved || book.fresh()
+      if (s.version !== 1 || !Array.isArray(s.history) || !Array.isArray(s.batches)) throw Error()
+      this.state = s
+      this.setData({ ...overview(s), failed: false })
+    } catch(e) {
+      this.setData({ failed:true })
+    }
+  },
+  commit(action, args, extra = {}) {
+    let next
+    try { next = book.update(this.state,action,args) }
+    catch(e) {
+      if (this.data.modal === 'edit') this.setData({error:e.message})
+      else notice(e.message)
+      return false
+    }
+    try { wx.setStorageSync(KEY,next) }
+    catch(e) { notice('保存失败，请检查设备空间后重试'); return false }
+    this.state = next
+    this.setData({ ...overview(next), ...extra })
+    return true
+  },
+  topOfPage() { wx.pageScrollTo({ scrollTop:0, duration:0 }) },
+  back() {
+    this.setData({screen:'main', selected:0, expanded:[], groups:[]})
+    this.topOfPage()
+  },
+  history() {
+    this.setData({screen:'history', ...ledger(this.state)})
+    this.topOfPage()
+  },
+  manage() {
+    if (this.state.stage !== 'guess') return
+    this.setData({screen:'manage'})
+    this.topOfPage()
+  },
+  choose(e) {
+    const {id,value,mode} = e.currentTarget.dataset
+    this.commit(mode, {id:Number(id),value})
+  },
+  edit(e) {
+    if (this.state.stage !== 'guess') return
+    const id = Number(e.currentTarget.dataset.id)
+    const q = this.state.questions.find(q => q.id === id)
+    this.form = q ? { id:q.id,title:q.title,a:q.a,b:q.b } : {id:0,title:'',a:'',b:''}
+    this.setData({modal:'edit', editing:{ ...this.form }, error:''})
+  },
+  input(e) {
+    this.form[e.currentTarget.dataset.field] = e.detail.value
+    if (this.data.error) this.setData({error:''})
+  },
+  save() {
+    this.commit('save', this.form, {modal:'', error:''})
+  },
+  askRemove() {
+    this.setData({modal:'remove'})
+  },
+  remove() {
+    this.commit('remove', {id:this.form.id}, {modal:''})
+  },
+  cancel() {
+    this.setData({modal:'',error:''})
+  },
+  advance() {
+    if (this.data.modal || this.data.screen !== 'main') return
+    if (this.state.stage === 'result') {
+      if (this.commit('finish')) {
+        this.topOfPage()
+        notice('已存入历史，开始下一轮')
+      }
+      return
+    }
+    if (!this.data.total) { this.manage(); return }
+    if (!this.data.ready) {
+      const field = this.state.stage === 'guess' ? 'pick' : 'actual'
+      const q = this.state.questions.find(q => !q[field])
+      notice('还有 ' + (this.data.total-this.data.count) + ' 项未选')
+      if (q) wx.pageScrollTo({selector:'#q'+q.id,duration:160,offsetTop:-105})
+      return
+    }
+    if (this.state.stage === 'guess') this.setData({modal:'lock'})
+    else if (this.commit('score')) this.topOfPage()
+  },
+  lock() {
+    if (this.commit('lock', {}, {modal:''})) this.topOfPage()
+  },
+  toggle(e) {
+    const n = Number(e.currentTarget.dataset.number)
+    const selected = n === this.data.selected ? 0 : n
+    this.setData({selected,expanded:selected ? this.state.history[n-1].questions.map(detail) : []})
+  },
+  askClearHistory() {
+    if (this.data.screen === 'history' && this.state.history.length) this.setData({modal:'clear'})
+  },
+  clearHistory() {
+    if (this.data.screen !== 'history' || this.data.modal !== 'clear') return
+    if (this.commit('clearHistory', {}, {modal:'',selected:0,expanded:[]})) {
+      this.history()
+      notice('历史记录已清空')
+    }
+  },
+  askSettle() {
+    if (this.data.bill.count) this.setData({ modal:'settle' })
+  },
+  settle() {
+    if (this.commit('settle',this.data.bill,{modal:'',selected:0,expanded:[]})) {
+      this.history()
+      notice('已结清，记录已保留')
+    }
+  },
+  noop(){}
+})
+ })(()=>model.exports)
+main.addEventListener('click',e=>{
+  const el=e.target.closest('[data-tap]')
+  if(!el || el.disabled || (vm.data.modal && !el.closest('.dialog,.mask'))) return
+  toast.textContent=''
+  vm[el.dataset.tap]({currentTarget:el})
+})
+main.addEventListener('input',e=>{
+  if(e.target.dataset.input)vm.input({currentTarget:e.target,detail:{value:e.target.value}})
+})
+window.addEventListener('keydown',e=>{
+  if(e.key==='Escape')vm.data.modal?vm.cancel():vm.back()
+  if(e.key==='Enter'&&e.target.tagName==='INPUT'&&vm.data.modal==='edit')vm.save()
+})
+window.addEventListener('storage',e=>{
+  if(e.key==='xiagu.book.v1')location.reload()
+})
+function fitKeyboard(){
+  const v=window.visualViewport
+  if(!v || v.scale!==1)return
+  const inset=Math.max(0,window.innerHeight-v.height-v.offsetTop)
+  main.style.setProperty('--visible-center',(v.offsetTop+v.height/2)+'px')
+  main.style.setProperty('--available',Math.max(0,v.height-32)+'px')
+  if(inset>0 && document.activeElement?.matches('.sheet input')){
+    document.activeElement.scrollIntoView({block:'nearest'})
+  }
+}
+window.visualViewport?.addEventListener('resize',fitKeyboard)
+window.visualViewport?.addEventListener('scroll',fitKeyboard)
+fitKeyboard()
+vm.onLoad()
+})()
+</script></body></html>
