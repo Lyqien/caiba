@@ -9,7 +9,7 @@ button::after { border:0; }
 .line { display:flex; align-items:center; justify-content:space-between; }
 .flex { flex:1; min-width:0; }
 .page { max-width:540px; margin:0 auto; padding:0 18px 118px; padding-bottom:calc(118px + env(safe-area-inset-bottom)); }
-.nav { position:sticky; top:0; z-index:3; margin:0 -18px 35px; background:rgba(255,255,255,.94); }
+.nav { position:sticky; top:0; z-index:3; margin:0 -18px 24px; background:rgba(255,255,255,.94); }
 .nav::after { content:""; position:absolute; top:100%; left:0; right:0; height:22px; background:linear-gradient(to bottom,rgba(255,255,255,.94),rgba(255,255,255,0)); pointer-events:none; }
 .navbar { padding-left:18px; }
 .link, .editword, .expand { display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; border-radius:100px; white-space:nowrap; box-sizing:border-box; font-size:15px; font-weight:500; }

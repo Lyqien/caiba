@@ -9,7 +9,7 @@ button::after { border:0; }
 .line { display:flex; align-items:center; justify-content:space-between; }
 .flex { flex:1; min-width:0; }
 .page { max-width:540px; margin:0 auto; padding:0 18px 118px; padding-bottom:calc(118px + env(safe-area-inset-bottom)); }
-.nav { position:sticky; top:0; z-index:3; margin:0 -18px 35px; background:rgba(255,255,255,.94); }
+.nav { position:sticky; top:0; z-index:3; margin:0 -18px 24px; background:rgba(255,255,255,.94); }
 .nav::after { content:""; position:absolute; top:100%; left:0; right:0; height:22px; background:linear-gradient(to bottom,rgba(255,255,255,.94),rgba(255,255,255,0)); pointer-events:none; }
 .navbar { padding-left:18px; }
 .link, .editword, .expand { display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; border-radius:100px; white-space:nowrap; box-sizing:border-box; font-size:15px; font-weight:500; }
@@ -180,11 +180,8 @@ button:focus-visible,input:focus-visible { outline:2px solid #943456; outline-of
     box-shadow:0 0 0 1px #252525;
   }
 }
-@keyframes buttonDepress {
-  from, to { transform:translate(3px,3px); box-shadow:0 0 0 1px #252525; }
-}
 @media (prefers-reduced-motion:no-preference){
-  .click-feedback { animation:buttonDepress 110ms steps(1,end); }
+  .click-feedback { transform:translate(3px,3px); box-shadow:0 0 0 1px #252525; }
 }
 
 </style><body><main></main><div role="status" id="toast"></div><script>(function(){
@@ -547,6 +544,14 @@ Page({
   noop(){}
 })
  })(()=>model.exports)
+function showPressed(face, after){
+  if(face.classList.contains('click-feedback'))return
+  face.classList.add('click-feedback')
+  setTimeout(()=>{
+    face.classList.remove('click-feedback')
+    if(after && face.isConnected)after()
+  },160)
+}
 main.addEventListener('click',e=>{
   const el=e.target.closest('[data-tap]')
   if(!el || el.disabled || (vm.data.modal && !el.closest('.dialog,.mask'))) return
@@ -554,8 +559,8 @@ main.addEventListener('click',e=>{
     toast.textContent=''
     vm[el.dataset.tap]({currentTarget:el})
   }
-  const desktopPointer=e.pointerType==='mouse' ||
-    (!e.pointerType && e.detail>0 && window.matchMedia('(hover:hover) and (pointer:fine)').matches)
+  const desktopPointer=window.matchMedia('(hover:hover) and (pointer:fine)').matches &&
+    e.detail>0 && e.pointerType!=='touch' && !e.sourceCapabilities?.firesTouchEvents
   if(desktopPointer || window.matchMedia('(prefers-reduced-motion: reduce)').matches){
     activate()
     return
@@ -564,7 +569,7 @@ main.addEventListener('click',e=>{
     const {id,value}=el.dataset
     activate()
     const choice=main.querySelector('.question button[data-id="'+Number(id)+'"][data-value="'+value+'"]')
-    if(choice)choice.classList.add('click-feedback')
+    if(choice)showPressed(choice)
     return
   }
   const face=el.matches('.uiverse-button')?el:el.querySelector('.uiverse-button')
@@ -572,12 +577,7 @@ main.addEventListener('click',e=>{
     activate()
     return
   }
-  if(face.classList.contains('click-feedback'))return
-  face.classList.add('click-feedback')
-  setTimeout(()=>{
-    face.classList.remove('click-feedback')
-    if(el.isConnected)activate()
-  },110)
+  showPressed(face,activate)
 })
 main.addEventListener('input',e=>{
   if(e.target.dataset.input)vm.input({currentTarget:e.target,detail:{value:e.target.value}})
